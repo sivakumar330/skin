@@ -1,0 +1,61 @@
+# =========================
+# Python / Virtual Env
+# =========================
+venv/
+.venv/
+ENV/
+env/
+
+# =========================
+# Python cache
+# =========================
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+
+# =========================
+# ML Datasets (DO NOT PUSH)
+# =========================
+backend/dataset/
+backend/test_dataset/
+data/
+datasets/
+
+# =========================
+# ML Models & Large Files
+# =========================
+backend/model/
+*.pkl
+*.h5
+*.pt
+*.pth
+*.onnx
+*.npy
+
+# =========================
+# Outputs / Generated files
+# =========================
+backend/uploads/
+output_*.jpg
+output_*.png
+*.log
+
+# =========================
+# OS / Editor
+# =========================
+.vscode/
+.DS_Store
+Thumbs.db
+
+# =========================
+# Environment / Secrets
+# =========================
+.env
+
+# =========================
+# Optional: Frontend build
+# =========================
+node_modules/
+dist/
+build/

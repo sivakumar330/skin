@@ -1,0 +1,379 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Login – DermAI</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Exo+2:wght@300;400;600&display=swap"
+      rel="stylesheet"
+    />
+
+    <style>
+      * {
+        box-sizing: border-box;
+        font-family: "Poppins", sans-serif;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+
+        animation: bgMove 10s ease infinite;
+      }
+      #vanta-bg {
+        width: 100%;
+        height: 100vh;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        margin: 0;
+        min-height: 100vh;
+      }
+
+      @keyframes bgMove {
+        0% {
+          background-position: 0% 50%;
+        }
+        50% {
+          background-position: 100% 50%;
+        }
+        100% {
+          background-position: 0% 50%;
+        }
+      }
+
+      .auth-card {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(18px);
+        padding: 40px;
+        width: 100%;
+        max-width: 420px;
+        border-radius: 22px;
+        color: #fff;
+        box-shadow: 0 25px 60px rgba(0, 0, 0, 0.25);
+      }
+
+      h2 {
+        text-align: center;
+        margin-bottom: 5px;
+      }
+      p.sub {
+        text-align: center;
+        font-size: 14px;
+        opacity: 0.9;
+        margin-bottom: 25px;
+      }
+
+      .input-group {
+        margin-bottom: 16px;
+        position: relative;
+      }
+
+      .input-group input {
+        width: 100%;
+        padding: 14px 16px;
+        border-radius: 12px;
+        border: none;
+        outline: none;
+        font-size: 14px;
+      }
+
+      .eye {
+        position: absolute;
+        right: 14px;
+        top: 50%;
+        transform: translateY(-50%);
+        cursor: pointer;
+        color: #555;
+        font-size: 14px;
+      }
+
+      .btn {
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 14px;
+        font-size: 15px;
+        font-weight: 600;
+        cursor: pointer;
+        margin-top: 10px;
+      }
+
+      .btn-login {
+        background: #3cff7a;
+        color: #fff;
+      }
+      .btn-signup {
+        background: #facc15;
+        color: #111;
+      }
+
+      .switch {
+        margin-top: 18px;
+        text-align: center;
+        font-size: 14px;
+      }
+
+      .switch span {
+        text-decoration: underline;
+        cursor: pointer;
+      }
+      /* ===== PAGE LOADER ===== */
+      #page-loader {
+        position: fixed;
+        inset: 0;
+        background: radial-gradient(circle at center, #eef2ff, #dbeafe);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        z-index: 99999;
+      }
+
+      /* glowing ring */
+      .loader-ring {
+        width: 70px;
+        height: 70px;
+        border-radius: 50%;
+        border: 5px solid rgba(59, 130, 246, 0.2);
+        border-top-color: #7c3aed;
+        box-shadow: 0 0 20px rgba(124, 58, 237, 0.8);
+
+        animation: spin 1.2s linear infinite, glow 1.8s ease-in-out infinite;
+      }
+
+      /* loading text */
+      .loader-text {
+        margin-top: 18px;
+        font-size: 15px;
+        font-weight: 500;
+        color: #1e3a8a;
+        letter-spacing: 0.5px;
+        animation: pulseText 1.6s ease-in-out infinite;
+      }
+
+      /* spinner animation */
+      @keyframes spin {
+        to {
+          transform: rotate(360deg);
+        }
+      }
+
+      /* glow animation */
+      @keyframes glow {
+        0% {
+          box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
+        }
+        50% {
+          box-shadow: 0 0 20px rgba(37, 99, 235, 0.9);
+        }
+        100% {
+          box-shadow: 0 0 8px rgba(37, 99, 235, 0.4);
+        }
+      }
+
+      /* text pulse */
+      @keyframes pulseText {
+        0%,
+        100% {
+          opacity: 0.5;
+        }
+        50% {
+          opacity: 1;
+        }
+      }
+
+      /* smooth hide animation */
+      #page-loader.hide {
+        opacity: 0;
+        pointer-events: none;
+        transition: opacity 0.6s ease;
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Page Loader -->
+    <div id="page-loader">
+      <div class="loader-ring"></div>
+      <p class="loader-text">Loading Skin Analysis...</p>
+    </div>
+
+    <div id="vanta-bg">
+      <div class="auth-card">
+        <h2 id="title">Login</h2>
+        <p class="sub" id="subtitle">Access your DermAI account</p>
+
+        <!-- USERNAME (SIGNUP ONLY) -->
+        <div class="input-group" id="usernameGroup" style="display: none">
+          <input type="text" id="username" placeholder="Your Name" required />
+        </div>
+
+        <div class="input-group">
+          <input type="email" id="email" placeholder="Email" required />
+        </div>
+
+        <div class="input-group">
+          <input
+            type="password"
+            id="password"
+            placeholder="Password"
+            required
+          />
+          <span class="eye" onclick="togglePassword()">🫶</span>
+        </div>
+
+        <button class="btn btn-login" id="loginBtn" onclick="login()">
+          Login
+        </button>
+        <button
+          class="btn"
+          style="background: #ffffff; color: rgb(255, 0, 0); margin-top: 10px"
+          onclick="googleLogin()"
+        >
+          <i class="fab fa-google"></i> Sign in with Google
+        </button>
+
+        <button
+          class="btn btn-signup"
+          id="signupBtn"
+          style="display: none"
+          onclick="signup()"
+        >
+          Sign Up
+        </button>
+
+        <div class="switch">
+          <span id="switchText" onclick="toggleMode()">Create new account</span>
+        </div>
+
+        <div class="switch">
+          <span onclick="resetPassword()">Forgot Password?</span>
+        </div>
+      </div>
+      <!-- Particle JS -->
+    </div>
+
+    <!-- CDN (LOCAL FILE VENAM FIRST) -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.cells.min.js"></script>
+
+    <!-- ================= FIREBASE ================= -->
+
+    <script type="module" src="auth.js"></script>
+
+    <script type="module">
+      // 🔓 Login page
+      window.onload = () => {
+        checkAuth(false);
+      };
+    </script>
+
+    <script type="module">
+      // ===== PAGE LOADER CONTROL =====
+      window.addEventListener("load", () => {
+        const loader = document.getElementById("page-loader");
+
+        setTimeout(() => {
+          loader.classList.add("hide");
+
+          setTimeout(() => {
+            loader.style.display = "none";
+          }, 600); // fade animation time
+        }, 2000); // ⏱️ LOADER TIME (2 seconds)
+      });
+
+      function login() {
+        login(email.value, password.value);
+      }
+
+      function signup() {
+        if (!username.value) {
+          alert("Enter your name");
+          return;
+        }
+        signup(username.value, email.value, password.value);
+      }
+
+      function resetPassword() {
+        if (!email.value) {
+          alert("Enter email first");
+          return;
+        }
+        resetPassword(email.value);
+      }
+    </script>
+
+    <script>
+      let isSignup = false;
+
+      function toggleMode() {
+        isSignup = !isSignup;
+
+        document.getElementById("usernameGroup").style.display = isSignup
+          ? "block"
+          : "none";
+        document.getElementById("signupBtn").style.display = isSignup
+          ? "block"
+          : "none";
+        document.getElementById("loginBtn").style.display = isSignup
+          ? "none"
+          : "block";
+
+        document.getElementById("title").innerText = isSignup
+          ? "Sign Up"
+          : "Login";
+        document.getElementById("subtitle").innerText = isSignup
+          ? "Create your DermAI account"
+          : "Access your DermAI account";
+
+        document.getElementById("switchText").innerText = isSignup
+          ? "Already have an account?"
+          : "Create new account";
+      }
+
+      function togglePassword() {
+        password.type = password.type === "password" ? "text" : "password";
+      }
+
+      VANTA.CELLS({
+        el: "#vanta-bg",
+        mouseControls: true,
+        touchControls: true,
+        gyroControls: false,
+        scale: 1.0,
+        scaleMobile: 1.0,
+        color1: 0x00f3ff,
+        color2: 0xff00ff,
+        backgroundColor: 0x050510,
+      });
+
+      // Enter key support for Login / Signup
+      document.addEventListener("keydown", function (e) {
+        if (e.key === "Enter") {
+          e.preventDefault();
+
+          // signup mode irundha
+          if (isSignup) {
+            signup();
+          }
+          // login mode irundha
+          else {
+            login();
+          }
+        }
+      });
+    </script>
+  </body>
+</html>

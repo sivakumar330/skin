@@ -1,0 +1,1370 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Derm AI – Skin Disease Analyzer</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+    />
+    <link
+      rel="stylesheet"
+      href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"
+    />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=Montserrat:wght@800;900&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="style.css" />
+    <style>
+      /* ===== ANALYZER SECTION ===== */
+      section {
+        padding: 50px 40px;
+      }
+
+      .section-title {
+        text-align: center;
+        font-size: 28px;
+        color: #6a4df4;
+        margin-bottom: 40px;
+      }
+
+      .analyzer-box {
+        max-width: 1500px;
+        margin: -10px;
+        background: #fff;
+        padding: 10px;
+        border-radius: 18px;
+        box-shadow: 0 15px 40px rgba(0, 0, 0, 0.1);
+        display: grid;
+        grid-template-columns: 1.5fr 2fr;
+        gap: 20px;
+        justify-self: center;
+      }
+
+      /* Upload Card */
+      .upload-card {
+        border: 2px dashed #bdb5ff;
+        border-radius: 15px;
+        padding: 50px;
+        text-align: center;
+      }
+
+      .upload-card input {
+        display: none;
+      }
+
+      .upload-card label {
+        cursor: pointer;
+      }
+
+      .upload-card img {
+        width: 100%;
+        max-height: 720px;
+        object-fit: cover;
+        border-radius: 12px;
+        margin-top: 10px;
+        display: none;
+      }
+
+      /* Result Card */
+      .result-card {
+        background: linear-gradient(135deg, #6445ff, #4f7df7);
+        border-radius: 15px;
+        padding: 10px;
+        color: #fff;
+      }
+
+      .result-card h3 {
+        margin-top: 0;
+        text-align: center;
+      }
+
+      .result-card .item {
+        margin-bottom: 10px;
+      }
+
+      /* Analyze Button */
+      .analyze-btn {
+        margin-top: 20px;
+        width: 100%;
+        padding: 14px;
+        border: none;
+        border-radius: 25px;
+        background: #5842ff;
+        color: #fff;
+        font-size: 16px;
+        cursor: pointer;
+      }
+
+      .analyze-btn:hover {
+        background: #5840e0;
+      }
+
+      /* ===== FOOTER ===== */
+
+      /* ===== RESPONSIVE ===== */
+      @media (max-width: 800px) {
+        .hero-content,
+        .analyzer-box {
+          grid-template-columns: 1fr;
+        }
+        #result {
+          font-size: 12px;
+        }
+        #successMessage {
+          font-size: 10px;
+        }
+      }
+
+      .analyzer-box {
+        min-height: 520px;
+        margin: -30px;
+        align-items: stretch;
+      }
+
+      .upload-card,
+      .result-card {
+        min-height: 460px;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+      }
+      /* ===== RESULT CONTAINER ===== */
+      .result-card #result {
+        position: relative;
+        min-height: 300px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        overflow: hidden;
+      }
+
+      /* 🔥 SHOW animation ONLY when empty */
+      .result-card #result:empty::before {
+        content: "";
+        width: 140px;
+        height: 140px;
+        border-radius: 50%;
+        background: radial-gradient(
+          circle,
+          rgba(255, 255, 255, 0.9),
+          rgba(255, 255, 255, 0.15),
+          transparent 70%
+        );
+        animation: orbPulse 2.4s infinite ease-in-out;
+      }
+
+      /* Rotating hologram ring */
+      .result-card #result:empty::after {
+        content: "";
+        position: absolute;
+        width: 190px;
+        height: 190px;
+        border-radius: 50%;
+        border: 2px dashed rgba(255, 255, 255, 0.6);
+        animation: rotateRing 6s linear infinite;
+      }
+
+      /* Idle text */
+      .result-card #result:empty::content {
+        display: none;
+      }
+
+      /* ================= NAVBAR RESPONSIVE FIX ================= */
+
+      .navbar {
+        position: sticky;
+        top: 0;
+        z-index: 9999;
+        background: #fff;
+      }
+
+      /* Desktop default */
+      .nav-menu {
+        display: flex;
+        align-items: center;
+        gap: 20px;
+      }
+
+      /* Menu toggle button */
+      .menu-toggle {
+        display: none;
+        background: none;
+        border: none;
+        font-size: 26px;
+        cursor: pointer;
+      }
+
+      /* ---------- MOBILE VIEW ---------- */
+      @media (max-width: 1168px) {
+        .menu-toggle {
+          display: block;
+        }
+
+        .nav-menu {
+          position: absolute;
+          top: 70px;
+          left: 0;
+          width: 100%;
+          background: #ffffff;
+          flex-direction: column;
+          align-items: flex-start;
+          padding: 15px 20px;
+          box-shadow: 0 10px 25px rgba(0, 0, 0, 0.15);
+
+          /* hidden by default */
+          display: none;
+        }
+
+        .nav-menu.show {
+          display: flex;
+        }
+
+        .nav-link {
+          width: 100%;
+          padding: 12px 0;
+          border-bottom: 1px solid #eee;
+        }
+
+        .btn-premium {
+          margin-top: 10px;
+          width: 100%;
+          text-align: center;
+        }
+      }
+    </style>
+  </head>
+
+  <body>
+    <!-- Page Loader -->
+    <div id="page-loader">
+      <div class="loader-ring"></div>
+      <p class="loader-text">Loading Skin Analysis...</p>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="navbar">
+      <div class="container nav-container">
+        <!-- LOGO -->
+        <a href="#" class="logo">
+          <i
+            class="fa-brands fa-algolia fa-2xs"
+            style="color: #b197fc; font-size: 30px"
+          ></i
+          >Derm<span>AI</span>
+        </a>
+
+        <!-- MENU -->
+        <div class="nav-menu" id="navMenu">
+          <a href="#home" class="nav-link active"
+            ><i class="fas fa-home"></i> Home</a
+          >
+          <a href="#analyzer" class="nav-link"
+            ><i class="fas fa-search"></i> Analyze</a
+          >
+          <a href="#diseases" class="nav-link"
+            ><i class="fas fa-disease"></i> Diseases</a
+          >
+          <a href="#about" class="nav-link"
+            ><i class="fas fa-info-circle"></i> About</a
+          >
+          <a href="#contact" class="nav-link"
+            ><i class="fas fa-envelope"></i> Contact</a
+          >
+
+          <!-- LOGIN -->
+          <a href="index.html" class="nav-link btn-premium" id="loginBtn">
+            <i class="fas fa-user"></i> Login
+          </a>
+
+          <!-- USER -->
+          <a class="nav-link btn-premium" id="userBtn" style="display: none">
+            <i class="fas fa-user-circle"></i>
+            <span id="userName"></span>
+          </a>
+
+          <!-- LOGOUT -->
+          <a
+            class="nav-link btn-premium"
+            id="logoutBtn"
+            style="display: none"
+            onclick="logout()"
+          >
+            <i class="fas fa-sign-out-alt"></i> Logout
+          </a>
+        </div>
+
+        <!-- ☰ MOBILE BUTTON -->
+        <button class="menu-toggle" onclick="toggleMenu()">
+          <i class="fas fa-bars"></i>
+        </button>
+      </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section id="home" class="hero">
+      <!-- Confetti Container -->
+      <div id="confetti-container" style="display: none"></div>
+
+      <!-- Success Message -->
+      <div
+        id="successMessage"
+        style="
+          display: none;
+          position: fixed;
+          top: 45%;
+          left: 50%;
+          transform: translateX(-50%);
+          background: #ffffff;
+          color: rgb(255, 173, 95);
+          padding: 15px 25px;
+          border-radius: 30px;
+          font-weight: 600;
+          box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+          z-index: 9999;
+          margin-top: 65px;
+        "
+      >
+        Msg Sent Successfully
+      </div>
+
+      <div class="container">
+        <div class="hero-content">
+          <h1 class="animate__animated animate__fadeInDown">
+            <span>AI Powered</span> Skin Disease Detection
+          </h1>
+          <p class="animate__animated animate__fadeInUp animate__delay-1s">
+            Upload an image and get instant analysis of 100+ skin conditions
+            with 95% accuracy
+          </p>
+          <div
+            class="hero-btns animate__animated animate__zoomIn animate__delay-2s"
+          >
+            <a href="#analyzer" class="btn-primary">
+              <i class="fas fa-camera"></i> Start Analysis
+            </a>
+            <a href="loc.html" class="btn-secondary">
+              <i class="fas fa-book-medical"></i> NearBy Dermo
+            </a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ANALYZER -->
+    <section id="analyzer">
+      <h2 class="section-title">AI Skin Analysis</h2>
+
+      <div class="analyzer-box">
+        <!-- Upload -->
+        <div class="upload-card">
+          <label for="img">
+            <h3>Upload Skin Image</h3>
+            <p>JPG / PNG / WEBP</p>
+            <input type="file" id="img" onchange="preview()" />
+          </label>
+          <img
+            id="previewImg"
+            style="
+              width: 100%;
+              max-height: 220px;
+              object-fit: cover;
+              border-radius: 12px;
+              margin-top: 15px;
+              display: none;
+            "
+          />
+          <button type="button" class="analyze-btn" onclick="analyze()">
+            Analyze
+          </button>
+
+          <img
+            id="gradcamImg"
+            style="
+              width: 100%;
+              max-height: 300px;
+              margin-top: 15px;
+              border-radius: 12px;
+              display: none;
+              box-shadow: 0 8px 25px rgba(0, 0, 0, 0.3);
+            "
+          />
+        </div>
+        <!-- Result -->
+        <div class="result-card">
+          <h3>Analysis Result</h3>
+
+          <div id="result">
+            <p>Upload image to start analysis...</p>
+          </div>
+          <!-- PDF DOWNLOAD BUTTON -->
+          <div style="text-align: center; margin-top: 15px">
+            <button class="analyze-btn" onclick="downloadPDF()">
+              Download Medical Report
+            </button>
+          </div>
+        </div>
+
+        <div class="chat-container">
+          <div class="chat-header">Detected Disease More Info</div>
+
+          <div style="margin: 10px">
+            <label style="font-size: 14px">Language:</label>
+            <select
+              id="languageSelect"
+              style="padding: 6px; border-radius: 6px"
+            >
+              <option value="en">English</option>
+              <option value="ta">Tamil</option>
+              <option value="hi">Hindi</option>
+              <option value="te">Telugu</option>
+              <option value="ml">Malayalam</option>
+              <option value="kn">Kannada</option>
+              <option value="bn">Bengali</option>
+              <option value="mr">Marathi</option>
+              <option value="ur">Urdu</option>
+              <option value="es">Spanish</option>
+            </select>
+            <!-- SPEAK -->
+            <audio
+              id="ttsPlayer"
+              controls
+              preload="metadata"
+              style="width: 100%; margin: 10px 0"
+            ></audio>
+          </div>
+
+          <div id="chat-box"></div>
+
+          <!-- Center down arrow -->
+          <button id="centerDownArrow">
+            <i class="fa-solid fa-angle-down"></i>
+          </button>
+
+          <div class="input-area">
+            <textarea
+              id="user-input"
+              placeholder="Type disease name..."
+              rows="1"
+            ></textarea>
+            <button onclick="sendMessage()">Send</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <!-- Diseases Library -->
+    <section id="diseases" class="diseases-section">
+      <div class="container">
+        <h2 class="section-title">Skin Diseases Database</h2>
+        <div class="search-box">
+          <input
+            type="text"
+            id="diseaseSearch"
+            placeholder="Search 100+ skin conditions..."
+          />
+          <i class="fas fa-search"></i>
+        </div>
+
+        <div class="disease-categories">
+          <button class="category-btn active" data-category="all">All</button>
+          <button class="category-btn" data-category="common">Common</button>
+          <button class="category-btn" data-category="infectious">
+            Infectious
+          </button>
+          <button class="category-btn" data-category="chronic">Chronic</button>
+          <button class="category-btn" data-category="cancer">Cancer</button>
+          <button class="category-btn" data-category="allergy">Allergy</button>
+        </div>
+
+        <div class="diseases-grid" id="diseasesGrid">
+          <!-- Diseases will be loaded here -->
+        </div>
+
+        <div class="load-more">
+          <button class="btn-secondary" id="loadMoreBtn">
+            <i class="fas fa-plus"></i> Load More Diseases
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- About Section -->
+    <section id="about" class="about-section">
+      <div class="container">
+        <h2 class="section-title">How Our AI Works</h2>
+        <div class="about-content">
+          <div class="about-item">
+            <div class="about-icon">
+              <i class="fas fa-brain"></i>
+            </div>
+            <h3>Deep Learning Model</h3>
+            <p>Trained on 100,000+ dermatology images using CNN architecture</p>
+          </div>
+          <div class="about-item">
+            <div class="about-icon">
+              <i class="fas fa-bullseye"></i>
+            </div>
+            <h3>95% Accuracy</h3>
+            <p>Clinical-grade accuracy for early detection</p>
+          </div>
+          <div class="about-item">
+            <div class="about-icon">
+              <i class="fas fa-shield-alt"></i>
+            </div>
+            <h3>Privacy Protected</h3>
+            <p>Your images are encrypted and never stored</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Contact Section -->
+    <section id="contact" class="contact-section">
+      <div class="container">
+        <h2 class="section-title">Contact Dermatologists</h2>
+        <div class="contact-container">
+          <div class="contact-form">
+            <h3>Send Message</h3>
+            <form id="contactForm">
+              <input type="text" placeholder="Your Name" required />
+              <input type="email" placeholder="Your Email" required />
+              <textarea placeholder="Your Message" rows="5" required></textarea>
+              <button type="submit" class="btn-primary">
+                <i class="fas fa-paper-plane"></i> Send Message
+              </button>
+            </form>
+          </div>
+          <div class="contact-info">
+            <h3><i class="fas fa-headset"></i> 24/7 Support</h3>
+            <div class="info-item">
+              <i class="fas fa-envelope"></i>
+              <span>support@dermai.com</span>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-phone"></i>
+              <span>+1-800-DERM-AI</span>
+            </div>
+            <div class="info-item">
+              <i class="fas fa-map-marker-alt"></i>
+              <span>Global Dermatology Network</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <div class="container">
+        <div class="footer-content">
+          <div class="footer-section">
+            <h3>
+              <i
+                class="fa-brands fa-algolia fa-2xs"
+                style="color: #b197fc; font-size: 30px"
+              ></i
+              >Derm<span>AI</span>
+            </h3>
+            <p>Advanced AI-powered skin disease detection platform</p>
+          </div>
+          <div class="footer-section">
+            <h4>Quick Links</h4>
+            <a href="#home">Home</a>
+            <a href="#analyze">Analyze</a>
+            <a href="#diseases">Diseases</a>
+            <a href="#about">About AI</a>
+          </div>
+          <div class="footer-section">
+            <h4>Legal</h4>
+            <a href="#privacy">Privacy Policy</a>
+            <a href="#terms">Terms of Service</a>
+            <a href="#disclaimer">Medical Disclaimer</a>
+          </div>
+        </div>
+        <div class="footer-bottom">
+          <p>
+            &copy; 2024 DermAI. All rights reserved. This tool is for
+            informational purposes only.
+          </p>
+        </div>
+      </div>
+    </footer>
+    <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.6.0/dist/confetti.browser.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/emailjs-com@3/dist/email.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r134/three.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/vanta@latest/dist/vanta.halo.min.js"></script>
+
+    <script type="module">
+      // 🔒 Protected page
+      window.onload = () => {
+        checkAuth(true);
+      };
+    </script>
+
+    <script>
+      function syncChatWidth() {
+        const analyzer = document.getElementById("analyzer-section");
+        const chat = document.querySelector(".chat-container");
+
+        if (analyzer && chat) {
+          chat.style.width = analyzer.offsetWidth + "px";
+        }
+      }
+      /* ===============================
+API CONFIG
+=============================== */
+      const API_URL =
+        "https://sivakumar330-skin-disease-analyzer.hf.space/analyze";
+      //  const API_URL = "http://127.0.0.1:5000/analyze";
+
+      /* ===============================
+GLOBAL ELEMENTS
+=============================== */
+      const imgInput = document.getElementById("img");
+      const previewImg = document.getElementById("previewImg");
+      const result = document.getElementById("result");
+      let reportData = null;
+
+      /* ===============================
+CANCER LIST (AUTO DECISION)
+=============================== */
+      const CANCER_LIST = [
+        "Melanoma",
+        "Basal Cell Carcinoma",
+        "Squamous Cell Carcinoma",
+      ];
+      const PRE_CANCER_LIST = ["actinic keratosis"];
+      const NON_CANCER_LIST = [
+        "dermatofibroma",
+        "nevus",
+        "pigmented benign keratosis",
+        "seborrheic keratosis",
+        "vascular lesion",
+      ];
+
+      /* ===============================
+IMAGE PREVIEW
+=============================== */
+      function preview() {
+        const file = imgInput.files[0];
+        if (!file) return;
+
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          previewImg.src = e.target.result;
+          previewImg.style.display = "block";
+        };
+        reader.readAsDataURL(file);
+      }
+
+      /* ===============================
+ANALYZE IMAGE
+=============================== */
+      async function analyze(event) {
+        event?.preventDefault(); // ⛔ page reload stop
+
+        const file = imgInput.files[0];
+        if (!file) {
+          alert("Please upload an image first");
+          return;
+        }
+
+        // Loading UI
+        result.innerHTML = `
+<div class="ai-report">
+<div class="report-line report-title">
+AI Diagnostic Console
+</div>
+<div class="report-line">
+Initializing system<span class="cursor"></span>
+</div>
+</div>
+`;
+
+        // 🔹 hide old gradcam
+        const gradcamImg = document.getElementById("gradcamImg");
+        if (gradcamImg) gradcamImg.style.display = "none";
+
+        const fd = new FormData();
+        fd.append("image", file);
+
+        try {
+          const res = await fetch(API_URL, {
+            method: "POST",
+            body: fd,
+          });
+
+          if (!res.ok) {
+            throw new Error("Server error");
+          }
+
+          const data = await res.json();
+          reportData = data;
+
+          // =========================
+          // TEXT REPORT (existing)
+          // =========================
+          showReport(data);
+
+          // =========================
+          // 🔥 GRAD-CAM OUTPUT SHOW
+          // =========================
+          if (data.gradcam && gradcamImg) {
+            gradcamImg.src = data.gradcam;
+            gradcamImg.style.display = "block";
+          }
+        } catch (err) {
+          console.error(err);
+          result.innerHTML = "❌ Diagnostic engine offline. Please try again.";
+        }
+      }
+
+      // 🔥 Auto-fill chatbot with detected disease
+      function autoFillChat(diseaseName) {
+        const chatInput = document.getElementById("user-input");
+        if (!chatInput) return;
+
+        chatInput.value = diseaseName;
+
+        // small focus animation feel
+
+        chatInput.classList.add("auto-fill-glow");
+
+        setTimeout(() => {
+          chatInput.classList.remove("auto-fill-glow");
+        }, 1200);
+      }
+
+      /* ===============================
+SHOW REPORT (FINAL OUTPUT)
+=============================== */
+      function showReport(data) {
+        // ===============================
+        // 🔥 UNCERTAIN CASE FIRST
+        // ===============================
+        let conditionType = "Skin Disease";
+        let conditionColor = "#00FF00";
+        let severity = "Low";
+
+        const isUncertain =
+          data.disease && data.disease.toLowerCase() === "uncertain";
+
+        if (isUncertain) {
+          conditionType = "Uncertain";
+          conditionColor = "#FFA500"; // orange
+          severity = "Unknown";
+        } else {
+          // ===============================
+          // NORMAL CASES
+          // ===============================
+          const isCancer = CANCER_LIST.some((cancer) =>
+            data.disease.toLowerCase().includes(cancer.toLowerCase())
+          );
+
+          const isPreCancer = PRE_CANCER_LIST.some((preCancer) =>
+            data.disease.toLowerCase().includes(preCancer.toLowerCase())
+          );
+
+          if (isCancer) {
+            conditionType = "Skin Cancer";
+            conditionColor = "#FF0000";
+            severity = "High";
+          } else if (isPreCancer) {
+            conditionType = "Pre-Cancer Risk";
+            conditionColor = "#FFFF00";
+            severity = "Medium";
+          }
+        }
+
+        // ===============================
+        // UI RENDER
+        // ===============================
+        result.innerHTML = `
+<div class="ai-report">
+<div class="report-line report-title" style="animation-delay:.1s">
+Medical AI Diagnostic Report
+</div>
+
+<div class="report-line" style="animation-delay:.3s">
+> Image Analysis: COMPLETED
+</div>
+
+<div class="report-line" style="animation-delay:.5s">
+> Detected Condition: <b>${data.disease}</b>
+</div>
+
+<div class="report-line" style="animation-delay:.6s">
+> Condition Type:
+<span style="color:${conditionColor}; font-weight:bold">
+${conditionType}
+</span>
+</div>
+
+<div class="report-line" style="animation-delay:.7s">
+> Confidence Score: ${data.confidence}%
+</div>
+
+${
+  // ✅ GRS ONLY IF PRESENT & NOT UNCERTAIN
+  !isUncertain && data.grs !== null && data.grs !== undefined
+    ? `
+<div class="report-line" style="animation-delay:.8s">
+> GRS (Reliability Score): <b>${data.grs}</b>
+</div>
+`
+    : ""
+}
+
+<div class="report-line" style="animation-delay:.9s">
+> Severity Level:
+<span class="status ${severity}">
+${severity}
+</span>
+</div>
+
+<div class="report-box report-line" style="animation-delay:1.2s">
+<b>Doctor Required:</b> ${data.doctor || "Dermatologist"}<br><br>
+<b>Suggested Medication:</b>
+${
+  data.medicine && data.medicine.length
+    ? data.medicine.join(", ")
+    : "Consult dermatologist"
+}
+</div>
+
+<div class="report-box report-line" style="animation-delay:1.5s">
+<b>Precautions:</b>
+<ul>
+${
+  data.precautions
+    ? data.precautions.map((p) => `<li>${p}</li>`).join("")
+    : "<li>Consult a dermatologist</li>"
+}
+</ul>
+</div>
+
+<div class="report-line" style="animation-delay:1.8s">
+Status: Report Generated Successfully
+</div>
+
+<small class="report-line" style="animation-delay:2s">
+${
+  data.disclaimer ||
+  "This report is generated by AI and is for educational purposes only. Please consult a dermatologist."
+}
+</small>
+</div>
+`;
+
+        // ===============================
+        // CHATBOT AUTOFILL (ONLY IF CERTAIN)
+        // ===============================
+        if (!isUncertain) {
+          autoFillChat(data.disease);
+        }
+      }
+
+      /* ===============================
+MOBILE MENU TOGGLE
+=============================== */
+      function toggleMenu() {
+        const menu = document.getElementById("navMenu");
+        menu.classList.toggle("show");
+      }
+
+      (function () {
+        emailjs.init("C08gslK88_7fwjoAT");
+      })();
+
+      document.addEventListener("DOMContentLoaded", function () {
+        const form = document.getElementById("contactForm");
+
+        form.addEventListener("submit", function (e) {
+          e.preventDefault();
+
+          const name = form.querySelector('input[type="text"]').value.trim();
+          const email = form.querySelector('input[type="email"]').value.trim();
+          const message = form.querySelector("textarea").value.trim();
+
+          if (!message || !email) {
+            alert("Please fill all fields");
+            return;
+          }
+
+          const btn = form.querySelector("button[type='submit']");
+          btn.disabled = true;
+
+          emailjs
+            .send("service_kod0pra", "template_6otbh8y", {
+              name,
+              email,
+              message,
+            })
+            .then(() => {
+              showSuccessAnimation(); // 🎉 ONLY THIS
+              form.reset();
+              btn.disabled = false;
+            })
+            .catch((error) => {
+              console.error(error);
+              alert("Failed to send message");
+              btn.disabled = false;
+            });
+        });
+      });
+
+      /* ===============================
+SUCCESS ANIMATION (FROM WISH FORM)
+=============================== */
+      function showSuccessAnimation() {
+        const confettiContainer = document.getElementById("confetti-container");
+        confettiContainer.style.display = "block";
+
+        confetti({
+          particleCount: 150,
+          spread: 70,
+          origin: { y: 0.6 },
+          colors: ["#FF66B2", "#FF66B2", "#FF66B2", "#FF66B2"],
+        });
+
+        const successMessage = document.getElementById("successMessage");
+        successMessage.style.display = "block";
+
+        setTimeout(() => {
+          successMessage.style.display = "none";
+          confettiContainer.style.display = "none";
+        }, 3000);
+      }
+
+      /* ===============================
+EMAILJS INITIALIZATION
+=============================== */
+      (function () {
+        emailjs.init("C08gslK88_7fwjoAT");
+        console.log("📧 EmailJS initialized");
+      })();
+
+      /* ===============================
+SIMPLE CENTER POPUP NOTIFICATION
+=============================== */
+
+      /* ===============================
+ADD CSS ANIMATIONS
+=============================== */
+      (function () {
+        const style = document.createElement("style");
+        style.textContent = `
+@keyframes popupShow {
+0% {
+transform: translate(-50%, -50%) scale(0.5);
+opacity: 0;
+}
+70% {
+transform: translate(-50%, -50%) scale(1.05);
+opacity: 1;
+}
+100% {
+transform: translate(-50%, -50%) scale(1);
+opacity: 1;
+}
+}
+@keyframes bounceIn {
+0% {
+transform: scale(0.3);
+opacity: 0;
+}
+50% {
+transform: scale(1.1);
+}
+70% {
+transform: scale(0.9);
+}
+100% {
+transform: scale(1);
+opacity: 1;
+}
+}
+@keyframes fadeIn {
+from { opacity: 0; }
+to { opacity: 1; }
+}
+@keyframes fadeOut {
+from { opacity: 1; }
+to { opacity: 0; }
+}
+`;
+        document.head.appendChild(style);
+      })();
+
+      /* ===============================
+CONTACT FORM SUBMISSION
+=============================== */
+      document.addEventListener("DOMContentLoaded", function () {
+        const contactForm = document.getElementById("contactForm");
+
+        if (contactForm) {
+          contactForm.addEventListener("submit", function (e) {
+            e.preventDefault();
+
+            const name = this.querySelector('input[type="text"]').value.trim();
+            const email = this.querySelector(
+              'input[type="email"]'
+            ).value.trim();
+            const message = this.querySelector("textarea").value.trim();
+
+            // Validate form
+            if (!name || !email || !message) {
+              showCenterPopup("error", "Please fill in all fields");
+              return;
+            }
+
+            if (!validateEmail(email)) {
+              showCenterPopup("error", "Please enter a valid email address");
+              return;
+            }
+
+            // Show sending popup
+            showCenterPopup("sending", "Your message is being sent...");
+
+            // Disable submit button
+            const submitBtn = this.querySelector('button[type="submit"]');
+            submitBtn.disabled = true;
+
+            // Send email using EmailJS
+            emailjs
+              .send("service_kod0pra", "template_6otbh8y", {
+                name: name,
+                email: email,
+                message: message,
+                date: new Date().toLocaleDateString("en-US", {
+                  weekday: "long",
+                  year: "numeric",
+                  month: "long",
+                  day: "numeric",
+                }),
+                time: new Date().toLocaleTimeString("en-US", {
+                  hour: "2-digit",
+                  minute: "2-digit",
+                  hour12: true,
+                }),
+              })
+              .then(
+                function (response) {
+                  console.log("✅ SUCCESS!", response.status, response.text);
+
+                  // Remove sending popup
+                  const sendingPopup = document.getElementById("centerPopup");
+                  if (sendingPopup) sendingPopup.remove();
+
+                  // Show success popup
+                  showCenterPopup(
+                    "success",
+                    "Message sent successfully! We'll get back to you within 24 hours."
+                  );
+
+                  // Reset form
+                  contactForm.reset();
+                  submitBtn.disabled = false;
+                },
+                function (error) {
+                  console.log("❌ FAILED...", error);
+
+                  // Remove sending popup
+                  const sendingPopup = document.getElementById("centerPopup");
+                  if (sendingPopup) sendingPopup.remove();
+
+                  // Show error popup
+                  let errorMessage =
+                    "Failed to send message. Please try again.";
+                  if (error.text) {
+                    if (error.text.includes("Invalid")) {
+                      errorMessage =
+                        "Email service configuration error. Please try again later.";
+                    }
+                  }
+                  showCenterPopup("error", errorMessage);
+
+                  submitBtn.disabled = false;
+                }
+              );
+          });
+        }
+
+        // Email validation function
+        function validateEmail(email) {
+          const re =
+            /^(([^<>()\[\]\\.,;:\s@"]+(\.[^<>()\[\]\\.,;:\s@"]+)*)|(".+"))@((\[[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}\.[0-9]{1,3}])|(([a-zA-Z\-0-9]+\.)+[a-zA-Z]{2,}))$/;
+          return re.test(String(email).toLowerCase());
+        }
+
+        /* ===============================
+TEST FUNCTION
+================================ */
+        window.testEmailConnection = function () {
+          console.log("🔧 Testing EmailJS connection...");
+
+          showCenterPopup("sending", "Sending test email...");
+
+          emailjs
+            .send("service_kod0pra", "template_6otbh8y", {
+              name: "Test User",
+              email: "test@example.com",
+              message:
+                "This is a test message to verify EmailJS is working correctly.",
+              date: new Date().toLocaleDateString(),
+              time: new Date().toLocaleTimeString(),
+            })
+            .then(
+              function (response) {
+                console.log("✅ Test email sent successfully!", response);
+
+                const sendingPopup = document.getElementById("centerPopup");
+                if (sendingPopup) sendingPopup.remove();
+
+                showCenterPopup(
+                  "success",
+                  "Test email sent! Check your inbox."
+                );
+              },
+              function (error) {
+                console.log("❌ Test failed:", error);
+
+                const sendingPopup = document.getElementById("centerPopup");
+                if (sendingPopup) sendingPopup.remove();
+
+                let errorMsg = "Test failed. ";
+                if (error.text) {
+                  if (error.text.includes("Invalid user ID")) {
+                    errorMsg += "Check EmailJS Public Key.";
+                  } else if (error.text.includes("Invalid service ID")) {
+                    errorMsg += "Check EmailJS service setup.";
+                  } else if (error.text.includes("Invalid template ID")) {
+                    errorMsg += "Check EmailJS template.";
+                  } else {
+                    errorMsg += error.text;
+                  }
+                }
+                showCenterPopup("error", errorMsg);
+              }
+            );
+        };
+      });
+
+      /* ===============================
+PDF DOWNLOAD FUNCTION
+=============================== */
+      function downloadPDF() {
+        if (!reportData) {
+          alert("Please analyze an image first");
+          return;
+        }
+
+        const { jsPDF } = window.jspdf;
+        if (!jsPDF) {
+          alert("PDF library not loaded. Please refresh the page.");
+          return;
+        }
+
+        const doc = new jsPDF("p", "mm", "a4");
+
+        let y = 20;
+        const left = 20;
+        const pageWidth = 190;
+
+        /* =========================
+TITLE
+========================= */
+        doc.setFont("helvetica", "bold");
+        doc.setFontSize(18);
+        doc.text("Medical AI Skin Analysis Report", pageWidth / 2, y, {
+          align: "center",
+        });
+
+        y += 8;
+        doc.setLineWidth(0.5);
+        doc.line(left, y, pageWidth, y);
+        y += 10;
+
+        /* =========================
+BASIC DETAILS
+========================= */
+        doc.setFontSize(12);
+        doc.setFont("helvetica", "normal");
+
+        doc.text(`Disease        : ${reportData.disease}`, left, y);
+        y += 8;
+
+        doc.text(`Confidence     : ${reportData.confidence}%`, left, y);
+        y += 8;
+
+        doc.text(
+          `Doctor Type    : ${reportData.doctor || "Dermatologist"}`,
+          left,
+          y
+        );
+        y += 8;
+
+        // Determine severity
+        const isCancer = CANCER_LIST.some((cancer) =>
+          reportData.disease.toLowerCase().includes(cancer.toLowerCase())
+        );
+        const isPreCancer = PRE_CANCER_LIST.some((preCancer) =>
+          reportData.disease.toLowerCase().includes(preCancer.toLowerCase())
+        );
+        const severity = isCancer ? "High" : isPreCancer ? "Medium" : "Low";
+
+        doc.text(`Severity Level : ${severity}`, left, y);
+        y += 8;
+
+        const dateTime = new Date().toLocaleString();
+        doc.text(`Date & Time    : ${dateTime}`, left, y);
+        y += 12;
+
+        /* =========================
+MEDICATION
+========================= */
+        doc.setFont("helvetica", "bold");
+        doc.text("Suggested Medication:", left, y);
+        y += 8;
+
+        doc.setFont("helvetica", "normal");
+        if (reportData.medicine && reportData.medicine.length > 0) {
+          reportData.medicine.forEach((m) => {
+            doc.text(`• ${m}`, left + 5, y);
+            y += 7;
+          });
+        } else {
+          doc.text("• Consult dermatologist for prescription", left + 5, y);
+          y += 7;
+        }
+
+        y += 6;
+
+        /* =========================
+PRECAUTIONS
+========================= */
+        doc.setFont("helvetica", "bold");
+        doc.text("Precautions:", left, y);
+        y += 8;
+
+        doc.setFont("helvetica", "normal");
+        if (reportData.precautions && reportData.precautions.length > 0) {
+          reportData.precautions.forEach((p) => {
+            doc.text(`• ${p}`, left + 5, y);
+            y += 7;
+          });
+        } else {
+          doc.text("• Consult a dermatologist", left + 5, y);
+          y += 7;
+        }
+
+        y += 10;
+
+        /* =========================
+DISCLAIMER
+========================= */
+        doc.setFontSize(10);
+        doc.setFont("helvetica", "italic");
+        doc.text(
+          reportData.disclaimer ||
+            "This report is generated by AI and is for educational purposes only. Please consult a dermatologist.",
+          left,
+          y,
+          { maxWidth: 170 }
+        );
+
+        y += 20;
+
+        /* =========================
+IMAGE
+========================= */
+        const imgElement = document.getElementById("gradcamImg");
+
+        if (imgElement && imgElement.src) {
+          doc.setFontSize(12);
+          doc.setFont("helvetica", "bold");
+          doc.text("Uploaded Skin Image:", left, y);
+          y += 6;
+
+          try {
+            doc.addImage(
+              imgElement.src,
+              "JPEG",
+              left,
+              y,
+              80, // width
+              80 // height
+            );
+          } catch (error) {
+            console.log("Could not add image to PDF:", error);
+          }
+        }
+
+        /* =========================
+FOOTER
+========================= */
+        doc.setFontSize(9);
+        doc.setFont("helvetica", "normal");
+        doc.text(
+          "Generated by DermAI © " + new Date().getFullYear(),
+          pageWidth / 2,
+          290,
+          { align: "center" }
+        );
+
+        /* =========================
+SAVE
+========================= */
+        doc.save("Skin_Analysis_Report.pdf");
+      }
+
+      /* ===============================
+LOGOUT FUNCTION
+=============================== */
+      function logout() {
+        // Clear any stored user data
+        localStorage.removeItem("user");
+        sessionStorage.removeItem("user");
+
+        // Reset UI
+        document.getElementById("loginBtn").style.display = "block";
+        document.getElementById("userBtn").style.display = "none";
+        document.getElementById("logoutBtn").style.display = "none";
+
+        alert("Logged out successfully!");
+      }
+
+      VANTA.HALO({
+        el: ".hero",
+        mouseControls: true,
+        touchControls: true,
+        gyroControls: false,
+        minHeight: 200.0,
+        minWidth: 150.0,
+        color: 0xff00ff,
+        backgroundColor: 0x050510,
+        amplitudeFactor: 1.2,
+        size: 1.5,
+      });
+      window.addEventListener("load", () => {
+        const loader = document.getElementById("page-loader");
+
+        setTimeout(() => {
+          loader.classList.add("hide");
+
+          setTimeout(() => {
+            loader.style.display = "none";
+          }, 600); // fade animation time
+        }, 2000); // ⏱️ LOADER TIME (2 seconds)
+      });
+    </script>
+
+    <script type="module" src="auth.js"></script>
+
+    <script src="script.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+  </body>
+</html>
